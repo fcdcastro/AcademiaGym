@@ -1,0 +1,28 @@
+# Build results
+bin/
+obj/
+out/
+
+# Visual Studio / IDE
+.vs/
+.vscode/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+# Local .NET / NuGet caches inside workspace
+.dotnet/
+.nuget/
+.templateengine/
+packages/
+
+# Local SQLite database
+*.db
+*.db-shm
+*.db-wal
+
+# Logs & temp
+*.log
+stdout.log
+stderr.log

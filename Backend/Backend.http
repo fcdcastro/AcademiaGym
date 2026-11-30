@@ -1,0 +1,83 @@
+@host = http://localhost:5295
+
+### ═══════ AUTH ═══════
+
+### Registrar novo usuário
+POST {{host}}/api/auth/register
+Content-Type: application/json
+
+{
+  "nome": "Admin Academia",
+  "email": "admin@academia.com",
+  "senha": "Senha123!"
+}
+
+### Login
+POST {{host}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "admin@academia.com",
+  "senha": "Senha123!"
+}
+
+### ═══════ PLANOS ═══════
+# Cole o token obtido no login abaixo:
+@token = SEU_TOKEN_AQUI
+
+### Listar planos
+GET {{host}}/api/planos
+Authorization: Bearer {{token}}
+
+### Criar plano
+POST {{host}}/api/planos
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "nome": "Plano Mensal",
+  "valorMensal": 89.90,
+  "descricao": "Acesso à musculação e cardio"
+}
+
+### ═══════ ALUNOS ═══════
+
+### Listar alunos
+GET {{host}}/api/alunos
+Authorization: Bearer {{token}}
+
+### Criar aluno (substitua o planoId por um ID real)
+POST {{host}}/api/alunos
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "nome": "João Silva",
+  "email": "joao@email.com",
+  "dataNascimento": "1995-05-15",
+  "telefone": "(11) 99999-0000",
+  "planoId": "PLANO_ID_AQUI"
+}
+
+### ═══════ PAGAMENTOS ═══════
+
+### Listar pagamentos
+GET {{host}}/api/pagamentos
+Authorization: Bearer {{token}}
+
+### Criar pagamento (substitua os IDs)
+POST {{host}}/api/pagamentos
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "alunoId": "ALUNO_ID_AQUI",
+  "planoId": "PLANO_ID_AQUI",
+  "metodo": 0,
+  "valor": 89.90,
+  "transactionId": "PIX-123456"
+}
+
+### Pagamentos de um aluno
+GET {{host}}/api/alunos/ALUNO_ID_AQUI/pagamentos
+Authorization: Bearer {{token}}
