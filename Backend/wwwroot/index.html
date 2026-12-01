@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AcademiaGym — Gestão de Academia</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <!-- Notificações Toast -->
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <!-- Tela de Autenticação -->
+  <main id="auth-view" class="auth-wrapper hidden">
+    <div class="auth-card">
+      <div class="brand">
+        <div class="brand-logo">AG</div>
+        <div>
+          <h1 class="brand-title">AcademiaGym</h1>
+          <p class="brand-subtitle">Painel administrativo</p>
+        </div>
+      </div>
+
+      <div class="auth-tabs" role="tablist">
+        <button type="button" id="tab-btn-login" class="auth-tab active" onclick="switchAuthMode('login')">Entrar</button>
+        <button type="button" id="tab-btn-register" class="auth-tab" onclick="switchAuthMode('register')">Criar conta</button>
+      </div>
+
+      <form id="login-form" class="form-stack" onsubmit="handleLogin(event)">
+        <div class="field">
+          <label for="login-email">E-mail</label>
+          <input id="login-email" name="email" type="email" required placeholder="admin@academia.com" autocomplete="email" />
+        </div>
+        <div class="field">
+          <label for="login-password">Senha</label>
+          <input id="login-password" name="senha" type="password" required placeholder="Sua senha" autocomplete="current-password" />
+        </div>
+        <button type="submit" class="btn btn-primary btn-full">Entrar no painel</button>
+      </form>
+
+      <form id="register-form" class="form-stack hidden" onsubmit="handleRegister(event)">
+        <div class="field">
+          <label for="reg-name">Nome completo</label>
+          <input id="reg-name" name="nome" type="text" required maxlength="100" placeholder="Ex: Admin Academia" />
+        </div>
+        <div class="field">
+          <label for="reg-email">E-mail</label>
+          <input id="reg-email" name="email" type="email" required placeholder="admin@academia.com" />
+        </div>
+        <div class="field">
+          <label for="reg-password">Senha (mínimo 6 caracteres)</label>
+          <input id="reg-password" name="senha" type="password" required minlength="6" placeholder="Crie uma senha" />
+        </div>
+        <button type="submit" class="btn btn-primary btn-full">Cadastrar e entrar</button>
+      </form>
+    </div>
+  </main>
+
+  <!-- Aplicação Principal -->
+  <div id="app-view" class="app-shell hidden">
+    <aside class="sidebar">
+      <div class="sidebar-top">
+        <div class="brand brand-compact">
+          <div class="brand-logo">AG</div>
+          <div>
+            <div class="brand-title">AcademiaGym</div>
+            <div class="brand-subtitle">Gestão Fitness</div>
+          </div>
+        </div>
+
+        <nav class="nav-list" aria-label="Navegação principal">
+          <button type="button" class="nav-item active" data-section="dashboard" onclick="navigate('dashboard')">
+            <span class="nav-dot"></span> Visão Geral
+          </button>
+          <button type="button" class="nav-item" data-section="alunos" onclick="navigate('alunos')">
+            <span class="nav-dot"></span> Alunos
+          </button>
+          <button type="button" class="nav-item" data-section="planos" onclick="navigate('planos')">
+            <span class="nav-dot"></span> Planos
+          </button>
+          <button type="button" class="nav-item" data-section="pagamentos" onclick="navigate('pagamentos')">
+            <span class="nav-dot"></span> Pagamentos
+          </button>
+        </nav>
+      </div>
+
+      <div class="sidebar-footer">
+        <div class="user-info">
+          <div id="user-name" class="user-name">Usuário</div>
+          <div id="user-email" class="user-email">—</div>
+        </div>
+        <button type="button" class="btn btn-ghost btn-full" onclick="logout()">Sair</button>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <!-- Visão Geral -->
+      <section id="section-dashboard" class="page-section">
+        <header class="page-header">
+          <div>
+            <h2>Visão Geral</h2>
+            <p>Resumo operacional da academia</p>
+          </div>
+          <div class="header-actions">
+            <button type="button" class="btn btn-secondary" onclick="openPagamentoModal()">+ Pagamento</button>
+            <button type="button" class="btn btn-primary" onclick="openAlunoModal()">+ Novo Aluno</button>
+          </div>
+        </header>
+
+        <div class="kpi-grid">
+          <article class="kpi-card">
+            <span class="kpi-label">Alunos</span>
+            <strong id="kpi-alunos" class="kpi-value">0</strong>
+            <span class="kpi-hint">Cadastrados no sistema</span>
+          </article>
+          <article class="kpi-card">
+            <span class="kpi-label">Planos</span>
+            <strong id="kpi-planos" class="kpi-value">0</strong>
+            <span class="kpi-hint">Modalidades ativas</span>
+          </article>
+          <article class="kpi-card">
+            <span class="kpi-label">Receita Total</span>
+            <strong id="kpi-receita" class="kpi-value">R$ 0,00</strong>
+            <span class="kpi-hint kpi-positive">Pagamentos registrados</span>
+          </article>
+          <article class="kpi-card">
+            <span class="kpi-label">Pagamentos</span>
+            <strong id="kpi-pagamentos" class="kpi-value">0</strong>
+            <span class="kpi-hint">Pix, Boleto e Cartão</span>
+          </article>
+        </div>
+
+        <div class="dashboard-grid">
+          <div class="card">
+            <div class="card-header">
+              <h3>Últimos Pagamentos</h3>
+              <button type="button" class="link-btn" onclick="navigate('pagamentos')">Ver todos</button>
+            </div>
+            <div id="dashboard-recent-payments" class="list-stack"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h3>Alunos por Plano</h3>
+              <button type="button" class="link-btn" onclick="navigate('planos')">Gerenciar</button>
+            </div>
+            <div id="dashboard-plan-distribution" class="progress-stack"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Alunos -->
+      <section id="section-alunos" class="page-section hidden">
+        <header class="page-header">
+          <div>
+            <h2>Alunos</h2>
+            <p>Cadastro e vínculo de planos</p>
+          </div>
+          <div class="header-actions">
+            <input id="search-alunos" type="search" class="search-input" placeholder="Buscar por nome, e-mail ou plano..." oninput="renderAlunos()" />
+            <button type="button" class="btn btn-primary" onclick="openAlunoModal()">+ Novo Aluno</button>
+          </div>
+        </header>
+
+        <div class="card table-card">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Nome</th>
+                <th>E-mail</th>
+                <th>Telefone</th>
+                <th>Nascimento</th>
+                <th>Plano</th>
+                <th class="text-right">Ações</th>
+              </tr>
+            </thead>
+            <tbody id="alunos-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Planos -->
+      <section id="section-planos" class="page-section hidden">
+        <header class="page-header">
+          <div>
+            <h2>Planos</h2>
+            <p>Mensalidades e modalidades oferecidas</p>
+          </div>
+          <div class="header-actions">
+            <button type="button" class="btn btn-primary" onclick="openPlanoModal()">+ Novo Plano</button>
+          </div>
+        </header>
+
+        <div id="planos-grid" class="planos-grid"></div>
+      </section>
+
+      <!-- Pagamentos -->
+      <section id="section-pagamentos" class="page-section hidden">
+        <header class="page-header">
+          <div>
+            <h2>Pagamentos</h2>
+            <p>Histórico de recebimentos por aluno</p>
+          </div>
+          <div class="header-actions">
+            <input id="search-pagamentos" type="search" class="search-input" placeholder="Filtrar por aluno ou transação..." oninput="renderPagamentos()" />
+            <button type="button" class="btn btn-primary" onclick="openPagamentoModal()">+ Registrar Pagamento</button>
+          </div>
+        </header>
+
+        <div class="card table-card">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Aluno</th>
+                <th>Plano</th>
+                <th>Método</th>
+                <th>Valor</th>
+                <th>Data</th>
+                <th>Transação</th>
+                <th class="text-right">Ações</th>
+              </tr>
+            </thead>
+            <tbody id="pagamentos-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Modal Reutilizável -->
+  <div id="modal-backdrop" class="modal-backdrop hidden" onclick="if (event.target === this) closeModal()">
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <div class="modal-header">
+        <h3 id="modal-title">Título</h3>
+        <button type="button" class="icon-close" onclick="closeModal()" aria-label="Fechar">✕</button>
+      </div>
+      <form id="modal-form" class="form-stack"></form>
+    </div>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>
