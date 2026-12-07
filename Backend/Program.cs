@@ -40,9 +40,20 @@ builder.Services.AddSwaggerGen(options =>
     });
 });
 
-// DbContext (SQLite)
+// DbContext (SQLite local ou Azure SQL Server conforme ConnectionString)
+var connectionString = builder.Configuration.GetConnectionString("DefaultConnection")
+    ?? "Data Source=academia.db";
+
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
-    options.UseSqlite(builder.Configuration.GetConnectionString("DefaultConnection")));
+{
+    var isSqlServer = connectionString.Contains("Server=", StringComparison.OrdinalIgnoreCase)
+        || connectionString.Contains("Initial Catalog=", StringComparison.OrdinalIgnoreCase);
+
+    if (isSqlServer)
+        options.UseSqlServer(connectionString);
+    else
+        options.UseSqlite(connectionString);
+});
 
 // Token service
 builder.Services.AddSingleton<TokenService>();
